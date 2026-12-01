@@ -1,0 +1,107 @@
+{
+  "reference_raster": "Tehran22_S2_2017_July_20m_AllBands.tif",
+  "reference_year": 2017,
+  "reference_resolution_m": 20,
+  "selection_reason": "The 2017 20 m all-bands raster is selected as the common grid. The 2026 20 m raster has identical CRS, pixel size, bounds, affine transform, width and height.",
+  "crs": "EPSG:32639",
+  "pixel_size": {
+    "x": 20.0,
+    "y": -20.0,
+    "units": "metres"
+  },
+  "grid_origin": {
+    "x": 506940.0,
+    "y": 3959580.0,
+    "definition": "upper-left outer corner of the upper-left pixel"
+  },
+  "bounds": {
+    "left": 506940.0,
+    "bottom": 3952240.0,
+    "right": 526380.0,
+    "top": 3959580.0
+  },
+  "width": 972,
+  "height": 367,
+  "band_count": 7,
+  "affine_transform": [
+    20.0,
+    0.0,
+    506940.0,
+    0.0,
+    -20.0,
+    3959580.0
+  ],
+  "source_processing": {
+    "script": "Google Earth Engine code.txt",
+    "collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "selection": {
+      "month": "July",
+      "minimum_roi_coverage_percent": 99,
+      "ranking": "Highest ROI_CLEAR_PCT, descending",
+      "grouping_key": "DATATAKE_IDENTIFIER",
+      "roi_clear_scl_classes": [
+        4,
+        5,
+        6
+      ],
+      "buffer_m": 40
+    },
+    "resampling": {
+      "10m_bands_to_20m": {
+        "bands": [
+          "B8",
+          "B4",
+          "B3",
+          "B2"
+        ],
+        "method": "reduceResolution with ee.Reducer.mean()",
+        "max_pixels": 16,
+        "mask_before_aggregation": "SCL classes 4, 5, 6",
+        "target_crs": "EPSG:32639",
+        "target_scale_m": 20
+      },
+      "native_20m_bands": {
+        "bands": [
+          "B11",
+          "B12"
+        ],
+        "handling": "Retain native 20 m resolution; reproject to EPSG:32639 at 20 m"
+      },
+      "scl": {
+        "handling": "Categorical band reprojected at 20 m; no explicit resample() call, so default nearest-neighbour behavior applies",
+        "mask": "Only SCL classes 4, 5, 6 retained by clearMask"
+      },
+      "10m_product": {
+        "bands": [
+          "B2",
+          "B3",
+          "B4",
+          "B8"
+        ],
+        "handling": "Mosaicked at native 10 m projection; no 10-to-20 m aggregation; no clearMask applied in make10mImage()"
+      }
+    },
+    "mosaicking": {
+      "grouping": "Granules sharing DATATAKE_IDENTIFIER are grouped into one acquisition mosaic",
+      "function": "ee.ImageCollection.mosaic()",
+      "overlap_policy": "Mask-priority mosaic, not averaging/blending. Earth Engine gives priority to valid pixels from later images in collection order.",
+      "explicit_sort_before_mosaic": false,
+      "exact_tile_precedence": "Not fixed by the script: there is no explicit sort() of source granules before mosaic(), so the exact tile winning an overlap cannot be identified from code alone."
+    },
+    "reflectance_scaling": "Spectral reflectance divided by 10000",
+    "output_data_type": "Float32",
+    "export": {
+      "10m_scale_m": 10,
+      "20m_scale_m": 20,
+      "crs": "EPSG:32639",
+      "region": "40 m buffered ROI bounds; image is clipped to buffered geometry",
+      "format": "Cloud Optimized GeoTIFF"
+    }
+  },
+  "alignment_status": {
+    "2017_20m": "Already matches reference grid",
+    "2026_20m": "Already matches reference grid",
+    "2017_10m": "Not yet transferred to 20 m reference grid",
+    "2026_10m": "Not yet transferred to 20 m reference grid"
+  }
+}
